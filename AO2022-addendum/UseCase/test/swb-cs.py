@@ -5,12 +5,12 @@ from source.BehaviorManager import *
 
 ether_namespace = Namespace("http://www.dmi.unict.it/ether-oasis.owl#")
 ontologyTemp=Graph()
-ontologyTemp.load("ontologies/ether-oasis.owl")
+ontologyTemp.parse("ontologies/ether-oasis.owl", format="xml")
 ontologyTemp.bind("base", ether_namespace)
 
 namespace =  Namespace("http://www.dmi.unict.it/swb.owl#")
 ontology=Graph()
-ontology.parse("ontologies/swb-cs.owl")
+ontology.parse("ontologies/swb-cs.owl", format="xml")
 ontology.bind("base", namespace)
 
 # Create the graph
