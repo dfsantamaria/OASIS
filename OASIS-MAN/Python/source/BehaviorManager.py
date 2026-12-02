@@ -88,7 +88,7 @@ class BehaviorManager:
     #create an ontology object from a given URL
     def loadOntology(self, ontoURL):
         g=Graph()
-        g.load(ontoURL)
+        g.parse(ontoURL, format="xml")
         return g
 
     # Get the base namespace of an ontology given the ontology object
