@@ -1,0 +1,61 @@
+name: OASIS Elite CI
+
+on:
+  push:
+    branches: [master, main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oasis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - run: python -m pip install ruff black bandit pip-audit
+
+      # Apply formatting checks to the CI tests while scanning both legacy sources with Bandit.
+      - run: ruff check tests
+      - run: black --check tests
+      - run: bandit -r OASIS-MAN/Python/source AO2022-addendum/UseCase/source
+      - run: pip-audit --strict -r requirements.txt
+
+  test:
+    needs: quality
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - run: python -m pip install -r requirements.txt
+
+      - run: >-
+          python -m pytest -v tests
+          --cov=OASIS-MAN/Python/source
+          --cov=AO2022-addendum/UseCase/source
+          --cov-report=term-missing
