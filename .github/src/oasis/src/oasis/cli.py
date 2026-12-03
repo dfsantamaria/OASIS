@@ -1,1 +1,3 @@
-from oasis.cli import main def test_main(capsys): main() captured = capsys.readouterr() assert "OASIS is running." in captured
+def test_main(capsys):
+    main()
+    assert capsys.readouterr().out.strip() == "OASIS is running."
